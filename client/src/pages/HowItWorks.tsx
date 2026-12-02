@@ -112,28 +112,28 @@ export default function HowItWorks() {
       title: "Blockchain Secured",
       description:
         "All transactions are recorded on the Ethereum blockchain, ensuring transparency and immutability.",
-      gradient: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+      gradient: "",
     },
     {
       icon: <TrendingUpIcon />,
       title: "Fixed 5% Interest",
       description:
         "Simple, transparent pricing. No hidden fees, no variable rates. Just a straightforward 5% annual interest.",
-      gradient: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
+      gradient: "",
     },
     {
       icon: <AccessTimeIcon />,
       title: "Flexible Terms",
       description:
         "120-day loan term with an additional 20-day grace period. Repay early without penalties.",
-      gradient: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+      gradient: "",
     },
     {
       icon: <SchoolIcon />,
       title: "Student-Focused",
       description:
         "Designed specifically for Kenyan students. No collateral required, just student verification.",
-      gradient: "linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)",
+      gradient: "",
     },
   ];
 
@@ -190,146 +190,77 @@ export default function HowItWorks() {
     },
   ];
 
-  return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
-        pt: 4,
-        pb: 8,
-      }}
-    >
-      <Container maxWidth="lg">
-        {/* Hero Section */}
-        <Box textAlign="center" mb={8}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 600,
-              background: "linear-gradient(135deg, #f97316 0%, #fb923c 100%)",
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              mb: 2,
-              fontSize: { xs: "2.5rem", md: "3.5rem" },
-            }}
-          >
-            How It Works
-          </Typography>
-          <Typography
-            variant="h6"
-            sx={{
-              color: "rgba(255, 255, 255, 0.7)",
-              maxWidth: "800px",
-              mx: "auto",
-              fontSize: { xs: "1rem", md: "1.25rem" },
-            }}
-          >
-            Simple, transparent, and secure micro-lending for students.
-             <br />
-            Get started in just a few steps.
-          </Typography>
-        </Box>
+  const C = {
+    cream: "#F6EFE2",
+    card: "#FBF7EF",
+    black: "#1C1A17",
+    orange: "#C2551F",
+    muted: "rgba(28,26,23,0.65)",
+    border: "rgba(28,26,23,0.15)",
+  };
+  const display = '"Fraunces", Georgia, serif';
+  const sans = '"Space Grotesk", system-ui, sans-serif';
+  const eyebrow = {
+    fontFamily: sans,
+    fontSize: 12,
+    fontWeight: 500,
+    letterSpacing: "0.18em",
+    textTransform: "uppercase" as const,
+  };
 
-        {/* For Students Section */}
-        <Box mb={8}>
-          <Box display="flex" alignItems="center" gap={2} mb={4}>
-            <Avatar
-              sx={{
-                bgcolor: "#f97316",
-                width: 56,
-                height: 56,
-              }}
-            >
-              <SchoolIcon sx={{ fontSize: 32 }} />
-            </Avatar>
-            <Typography
-              variant="h4"
-              sx={{
-                color: "white",
-                fontWeight: 700,
-              }}
-            >
-              For Students (Borrowers)
+  return (
+    <Box sx={{ minHeight: "100vh", bgcolor: C.cream, color: C.black, fontFamily: sans, pt: { xs: 6, md: 10 }, pb: 10 }}>
+      <Container maxWidth="lg">
+        {/* Hero */}
+        <Box sx={{ mb: { xs: 8, md: 12 }, display: "grid", gap: 4, gridTemplateColumns: { md: "1.4fr 1fr" }, alignItems: "end" }}>
+          <Box>
+            <Box sx={{ ...eyebrow, display: "inline-flex", alignItems: "center", gap: 1, border: `1px solid ${C.border}`, borderRadius: 999, px: 1.5, py: 0.5, color: C.muted }}>
+              <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: C.orange }} /> The guide
+            </Box>
+            <Typography component="h1" sx={{ mt: 3, fontFamily: display, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.02em", fontSize: { xs: "3rem", md: "5rem" } }}>
+              How it <Box component="em" sx={{ fontWeight: 400, color: C.orange }}>works</Box>.
+            </Typography>
+            <Typography sx={{ mt: 3, maxWidth: 480, fontFamily: sans, fontSize: "1.15rem", color: C.muted }}>
+              Simple, transparent, and secure micro-lending for students. Get started in just a few steps.
             </Typography>
           </Box>
+          <Box sx={{ bgcolor: C.black, color: C.cream, borderRadius: 4, p: 4 }}>
+            <Typography sx={{ ...eyebrow, opacity: 0.7 }}>From wallet to loan</Typography>
+            <Typography sx={{ fontFamily: display, fontWeight: 800, fontSize: "5rem", lineHeight: 1, color: C.orange }}>4</Typography>
+            <Typography sx={{ fontFamily: sans, opacity: 0.8 }}>steps · one-time verification</Typography>
+          </Box>
+        </Box>
 
+        {/* For Students */}
+        <Box mb={12}>
+          <Box display="flex" alignItems="center" gap={2} mb={4}>
+            <Avatar sx={{ bgcolor: C.orange, width: 52, height: 52 }}><SchoolIcon /></Avatar>
+            <Box>
+              <Typography sx={{ ...eyebrow, color: C.muted }}>Borrow</Typography>
+              <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "2rem", lineHeight: 1.1 }}>For students</Typography>
+            </Box>
+          </Box>
           <Grid container spacing={3}>
             {studentSteps.map((step, index) => (
-              <GridItem xs={12} sm={6} md={6} lg={6} key={index}>
-                <Card
-                  elevation={0}
-                  sx={{
-                    background: "rgba(255, 255, 255, 0.05)",
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    borderRadius: 4,
-                    height: "100%",
-                    transition: "all 0.3s ease",
-                    "&:hover": {
-                      transform: "translateY(-4px)",
-                      boxShadow: "0 8px 32px rgba(249, 115, 22, 0.2)",
-                      border: "1px solid rgba(249, 115, 22, 0.3)",
-                    },
-                  }}
-                >
+              <GridItem xs={12} md={6} key={index}>
+                <Card elevation={0} sx={{ height: "100%", bgcolor: C.card, border: `1px solid ${C.border}`, borderRadius: 4, transition: "transform .2s, border-color .2s", "&:hover": { transform: "translateY(-4px)", borderColor: C.orange } }}>
                   <CardContent sx={{ p: 4 }}>
-                    <Box display="flex" alignItems="center" gap={2} mb={2}>
-                      <Avatar
-                        sx={{
-                          bgcolor: "rgba(249, 115, 22, 0.2)",
-                          color: "#f97316",
-                          width: 48,
-                          height: 48,
-                        }}
-                      >
-                        {step.icon}
-                      </Avatar>
-                      <Box>
-                        <Chip
-                          label={`Step ${index + 1}`}
-                          size="small"
-                          sx={{
-                            bgcolor: "rgba(249, 115, 22, 0.2)",
-                            color: "#f97316",
-                            fontWeight: 600,
-                            mb: 0.5,
-                          }}
-                        />
-                        <Typography
-                          variant="h6"
-                          sx={{ color: "white", fontWeight: 600 }}
-                        >
-                          {step.label}
-                        </Typography>
-                      </Box>
+                    <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+                      <Avatar sx={{ bgcolor: C.black, color: C.cream, width: 44, height: 44 }}>{step.icon}</Avatar>
+                      <Typography sx={{ fontFamily: display, fontWeight: 800, fontSize: "2.5rem", color: C.orange, lineHeight: 1 }}>
+                        {String(index + 1).padStart(2, "0")}
+                      </Typography>
                     </Box>
-                    <Typography
-                      variant="body1"
-                      sx={{ color: "rgba(255, 255, 255, 0.7)", mb: 2 }}
-                    >
-                      {step.description}
-                    </Typography>
-                    {step.details && (
-                      <Box
-                        component="ul"
-                        sx={{
-                          pl: 2,
-                          m: 0,
-                          "& li": {
-                            color: "rgba(255, 255, 255, 0.6)",
-                            fontSize: "0.875rem",
-                            mb: 0.5,
-                          },
-                        }}
-                      >
-                        {step.details.map((detail, i) => (
-                          <li key={i}>{detail}</li>
-                        ))}
-                      </Box>
-                    )}
+                    <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "1.5rem", mb: 1 }}>{step.label}</Typography>
+                    <Typography sx={{ fontFamily: sans, color: C.muted, mb: 3, whiteSpace: "pre-line" }}>{step.description}</Typography>
+                    <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", borderTop: `1px dashed ${C.border}`, pt: 2 }}>
+                      {step.details.map((detail, i) => (
+                        <Box component="li" key={i} sx={{ display: "flex", gap: 1.5, py: 0.75, fontFamily: sans, fontSize: 14 }}>
+                          <Box component="span" sx={{ color: C.orange, fontWeight: 700 }}>→</Box>
+                          {detail}
+                        </Box>
+                      ))}
+                    </Box>
                   </CardContent>
                 </Card>
               </GridItem>
@@ -337,248 +268,83 @@ export default function HowItWorks() {
           </Grid>
         </Box>
 
-        {/* For Lenders Section */}
-        <Box mb={8}>
+        {/* For Lenders */}
+        <Box mb={12} sx={{ bgcolor: C.black, color: C.cream, borderRadius: 5, p: { xs: 4, md: 6 } }}>
           <Box display="flex" alignItems="center" gap={2} mb={4}>
-            <Avatar
-              sx={{
-                bgcolor: "#6366f1",
-                width: 56,
-                height: 56,
-              }}
-            >
-              <AccountBalanceIcon sx={{ fontSize: 32 }} />
-            </Avatar>
-            <Typography
-              variant="h4"
-              sx={{
-                color: "white",
-                fontWeight: 700,
-              }}
-            >
-              For Lenders (Investors)
-            </Typography>
+            <Avatar sx={{ bgcolor: C.orange, width: 52, height: 52 }}><AccountBalanceIcon /></Avatar>
+            <Box>
+              <Typography sx={{ ...eyebrow, opacity: 0.7 }}>Lend</Typography>
+              <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "2rem", lineHeight: 1.1 }}>For lenders</Typography>
+            </Box>
           </Box>
-
           <Grid container spacing={3}>
             {lenderSteps.map((step, index) => (
-              <GridItem xs={12} sm={6} md={4} key={index}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 4,
-                    background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
-                    borderRadius: 4,
-                    height: "100%",
-                    textAlign: "center",
-                    boxShadow: "0 8px 32px rgba(99, 102, 241, 0.3)",
-                    transition: "all 0.3s ease",
-                    "&:hover": {
-                      transform: "translateY(-4px)",
-                      boxShadow: "0 12px 40px rgba(99, 102, 241, 0.4)",
-                    },
-                  }}
-                >
-                  <Avatar
-                    sx={{
-                      bgcolor: "rgba(255, 255, 255, 0.2)",
-                      width: 64,
-                      height: 64,
-                      mx: "auto",
-                      mb: 2,
-                    }}
-                  >
-                    {step.icon}
-                  </Avatar>
-                  <Typography
-                    variant="h6"
-                    sx={{ color: "white", fontWeight: 600, mb: 1 }}
-                  >
-                    {step.label}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.8)" }}>
-                    {step.description}
-                  </Typography>
-                </Paper>
+              <GridItem xs={12} md={4} key={index}>
+                <Box sx={{ height: "100%", border: "1px solid rgba(246,239,226,0.15)", borderRadius: 4, p: 3 }}>
+                  <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+                    <Box sx={{ color: C.orange }}>{step.icon}</Box>
+                    <Typography sx={{ fontFamily: display, fontWeight: 800, fontSize: "1.75rem", color: C.orange }}>{String(index + 1).padStart(2, "0")}</Typography>
+                  </Box>
+                  <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "1.35rem", mb: 1 }}>{step.label}</Typography>
+                  <Typography sx={{ fontFamily: sans, opacity: 0.75, fontSize: 15 }}>{step.description}</Typography>
+                </Box>
               </GridItem>
             ))}
           </Grid>
         </Box>
 
         {/* Key Features */}
-        <Box mb={8}>
-          <Typography
-            variant="h4"
-            textAlign="center"
-            sx={{ color: "white", fontWeight: 700, mb: 6 }}
-          >
-            Why Choose MicroLend?
-          </Typography>
-
+        <Box mb={12}>
+          <Typography sx={{ ...eyebrow, color: C.muted }}>Why MicroLend</Typography>
+          <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: { xs: "2rem", md: "2.75rem" }, mb: 4 }}>Built for students, kept simple.</Typography>
           <Grid container spacing={3}>
-            {features.map((feature, index) => (
-              <GridItem xs={12} sm={6} md={6} lg={6} key={index}>
-                <Card
-                  elevation={0}
-                  sx={{
-                    background: "rgba(255, 255, 255, 0.05)",
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    borderRadius: 4,
-                    height: "100%",
-                    transition: "all 0.3s ease",
-                    "&:hover": {
-                      transform: "translateY(-4px)",
-                      boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3)",
-                    },
-                  }}
-                >
-                  <CardContent sx={{ p: 4 }}>
-                    <Box display="flex" alignItems="flex-start" gap={3}>
-                      <Avatar
-                        sx={{
-                          background: feature.gradient,
-                          width: 56,
-                          height: 56,
-                        }}
-                      >
-                        {feature.icon}
-                      </Avatar>
-                      <Box flex={1}>
-                        <Typography
-                          variant="h6"
-                          sx={{ color: "white", fontWeight: 550, mb: 1 }}
-                        >
-                          {feature.title}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{ color: "rgba(255, 255, 255, 0.7)" }}
-                        >
-                          {feature.description}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </GridItem>
-            ))}
+            {features.map((feature, index) => {
+              const hi = index === 1;
+              return (
+                <GridItem xs={12} sm={6} md={3} key={index}>
+                  <Box sx={{ height: "100%", borderRadius: 4, p: 3, bgcolor: hi ? C.orange : C.card, color: hi ? C.cream : C.black, border: `1px solid ${hi ? C.orange : C.border}`, transition: "transform .2s", "&:hover": { transform: "translateY(-4px)" } }}>
+                    <Avatar sx={{ bgcolor: hi ? C.cream : C.black, color: hi ? C.orange : C.cream, mb: 3 }}>{feature.icon}</Avatar>
+                    <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "1.25rem", mb: 1 }}>{feature.title}</Typography>
+                    <Typography sx={{ fontFamily: sans, fontSize: 14, opacity: hi ? 0.9 : 1, color: hi ? "inherit" : C.muted }}>{feature.description}</Typography>
+                  </Box>
+                </GridItem>
+              );
+            })}
           </Grid>
         </Box>
 
-        {/* FAQ Section */}
-        <Box mb={8}>
-          <Typography
-            variant="h4"
-            textAlign="center"
-            sx={{ color: "white", fontWeight: 550, mb: 6 }}
-          >
-            Frequently Asked Questions
-          </Typography>
-
-          <Box maxWidth="900px" mx="auto">
+        {/* FAQ */}
+        <Box mb={12} sx={{ display: "grid", gap: 4, gridTemplateColumns: { md: "1fr 2fr" } }}>
+          <Box>
+            <Typography sx={{ ...eyebrow, color: C.muted }}>Questions</Typography>
+            <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: { xs: "2rem", md: "2.75rem" }, lineHeight: 1.05 }}>
+              Frequently <Box component="em" sx={{ fontWeight: 400, color: C.orange }}>asked</Box>.
+            </Typography>
+          </Box>
+          <Box>
             {faqs.map((faq, index) => (
-              <Accordion
-                key={index}
-                sx={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  backdropFilter: "blur(10px)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  borderRadius: "12px !important",
-                  mb: 2,
-                  "&:before": { display: "none" },
-                  "&.Mui-expanded": {
-                    margin: "0 0 16px 0",
-                  },
-                }}
-              >
-                <AccordionSummary
-                  expandIcon={<ExpandMoreIcon sx={{ color: "#f97316" }} />}
-                  sx={{
-                    "& .MuiAccordionSummary-content": {
-                      my: 2,
-                    },
-                  }}
-                >
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      color: "white",
-                      fontWeight: 600,
-                      fontSize: "1.1rem",
-                    }}
-                  >
-                    {faq.question}
-                  </Typography>
+              <Accordion key={index} disableGutters elevation={0} sx={{ bgcolor: "transparent", color: C.black, borderBottom: `1px solid ${C.border}`, "&:before": { display: "none" }, "&.Mui-expanded .faq-q": { color: C.orange } }}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: C.orange }} />} sx={{ px: 0, py: 1 }}>
+                  <Typography className="faq-q" sx={{ fontFamily: display, fontWeight: 600, fontSize: "1.15rem", transition: "color .2s" }}>{faq.question}</Typography>
                 </AccordionSummary>
-                <AccordionDetails>
-                  <Typography
-                    variant="body1"
-                    sx={{ color: "rgba(255, 255, 255, 0.7)", lineHeight: 1.7 }}
-                  >
-                    {faq.answer}
-                  </Typography>
+                <AccordionDetails sx={{ px: 0, pt: 0, pb: 3 }}>
+                  <Typography sx={{ fontFamily: sans, color: C.muted, lineHeight: 1.7 }}>{faq.answer}</Typography>
                 </AccordionDetails>
               </Accordion>
             ))}
           </Box>
         </Box>
 
-        {/* CTA Section */}
-        <Paper
-          elevation={0}
-          sx={{
-            p: 6,
-            background: "linear-gradient(135deg, #ECE8AF0%, #ECE8AF0 100%)",
-            borderRadius: 2,
-            textAlign: "center",
-            boxShadow: "0 8px 32px rgba(240, 236, 233, 0.4)",
-          }}
-        >
-          <Typography
-            variant="h4"
-            sx={{ color: "white", fontWeight: 550, mb: 2 }}
-          >
-            Ready to Get Started?
+        {/* CTA */}
+        <Paper elevation={0} sx={{ bgcolor: C.orange, color: C.cream, borderRadius: 5, p: { xs: 4, md: 8 }, textAlign: "center" }}>
+          <Typography sx={{ fontFamily: display, fontWeight: 800, fontSize: { xs: "2.25rem", md: "3.5rem" }, lineHeight: 1 }}>Ready to get started?</Typography>
+          <Typography sx={{ fontFamily: sans, mt: 2, mb: 4, opacity: 0.9, fontSize: "1.1rem" }}>
+            Connect your wallet and join students already building their on-chain credit.
           </Typography>
-          <Typography
-            variant="body1"
-            sx={{ color: "rgba(255,255,255,0.9)", mb: 4, maxWidth: 600, mx: "auto" }}
-          >
-            Connect your wallet and join hundreds of students accessing affordable
-            education financing on the blockchain.
-          </Typography>
-          <Box display="flex" gap={2} justifyContent="center" flexWrap="wrap">
-            <Chip
-              label="100% Secure"
-              sx={{
-                bgcolor: "rgba(255,255,255,0.2)",
-                color: "white",
-                fontWeight: 450,
-                px: 2,
-                py: 2.5,
-              }}
-            />
-            <Chip
-              label="Instant Approval"
-              sx={{
-                bgcolor: "rgba(255,255,255,0.2)",
-                color: "white",
-                fontWeight: 450,
-                px: 2,
-                py: 2.5,
-              }}
-            />
-            <Chip
-              label="5% Fixed Rate"
-              sx={{
-                bgcolor: "rgba(255,255,255,0.2)",
-                color: "white",
-                fontWeight: 450,
-                px: 2,
-                py: 2.5,
-              }}
-            />
+          <Box display="flex" gap={1.5} justifyContent="center" flexWrap="wrap">
+            {["100% Secure", "Instant Approval", "5% Fixed Rate"].map((l) => (
+              <Chip key={l} label={l} sx={{ bgcolor: C.black, color: C.cream, fontFamily: sans, fontWeight: 500, px: 1, py: 2.5, borderRadius: 999 }} />
+            ))}
           </Box>
         </Paper>
       </Container>
