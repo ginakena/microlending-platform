@@ -1,14 +1,10 @@
 import {
   Container,
-  Grid,
-  Card,
-  CardContent,
+  Box,
   Typography,
   Button,
-  Box,
   Chip,
   LinearProgress,
-  Avatar,
   Skeleton,
   Alert,
   TextField,
@@ -17,17 +13,13 @@ import {
   DialogContent,
   DialogActions,
   Snackbar,
-  Paper, 
 } from "@mui/material";
 // import { useTheme } from "@mui/material/styles";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import WarningIcon from "@mui/icons-material/Warning";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import LocalAtmIcon from "@mui/icons-material/LocalAtm";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import SecurityIcon from "@mui/icons-material/Security";
 import {
   useAccount,
   useReadContract,
@@ -40,7 +32,6 @@ import { maxUint256 } from "viem";
 import { sepolia } from "wagmi/chains";
 import VerificationDialog from "../components/verificationDialog";
 
-const GridItem = Grid as React.ElementType;
 
 // Constants
 const CONTRACT_ADDRESS =
@@ -457,667 +448,311 @@ export default function Dashboard() {
 
   const repaidPercent = hasActiveLoan ? 0 : userLoan?.repaid ? 100 : 0;
 
+  // ---------- Design tokens: cream, black, burnt orange ----------
+  const C = {
+    cream: "#F6EEDC",
+    creamCard: "#FBF6EA",
+    ink: "#1C1915",
+    orange: "#C4561E",
+    orangeDark: "#A84613",
+    muted: "#6B6258",
+    line: "rgba(28,25,21,0.15)",
+  };
+  const display = '"Fraunces", Georgia, serif';
+  const sans = '"Space Grotesk", system-ui, sans-serif';
+  const label = {
+    fontFamily: sans,
+    fontSize: "0.72rem",
+    fontWeight: 500,
+    letterSpacing: "0.16em",
+    textTransform: "uppercase" as const,
+  };
+  const wrongNetwork = isConnected && chain?.id !== sepolia.id;
+
+  const inputSx = {
+    mt: 1,
+    "& .MuiOutlinedInput-root": {
+      fontFamily: sans,
+      color: C.ink,
+      borderRadius: 3,
+      backgroundColor: C.creamCard,
+      "& fieldset": { borderColor: C.line },
+      "&:hover fieldset": { borderColor: C.orange },
+      "&.Mui-focused fieldset": { borderColor: C.orange },
+    },
+    "& .MuiInputLabel-root": { color: C.muted, fontFamily: sans },
+    "& .MuiInputLabel-root.Mui-focused": { color: C.orange },
+  };
+  const dialogPaper = {
+    sx: {
+      backgroundColor: C.cream,
+      color: C.ink,
+      borderRadius: 4,
+      border: `1px solid ${C.line}`,
+      p: 1,
+    },
+  };
+  const primaryBtn = {
+    fontFamily: sans,
+    textTransform: "none" as const,
+    fontWeight: 600,
+    borderRadius: 999,
+    px: 3,
+    backgroundColor: C.orange,
+    color: C.cream,
+    boxShadow: "none",
+    "&:hover": { backgroundColor: C.orangeDark, boxShadow: "none" },
+  };
+  const bigAction = (bg: string, fg: string) => ({
+    flex: 1,
+    minHeight: 140,
+    p: 3,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    textAlign: "left",
+    textTransform: "none",
+    borderRadius: 4,
+    backgroundColor: bg,
+    color: fg,
+    boxShadow: "none",
+    transition: "transform .25s ease, filter .25s ease",
+    "&:hover": { backgroundColor: bg, filter: "brightness(1.1)", transform: "translateY(-3px)", boxShadow: "none" },
+    "&.Mui-disabled": { backgroundColor: C.line, color: C.muted },
+  });
+  const statCards = [
+    { title: "Platform pool", value: `KSh ${totalFormatted}`, note: "Available for loans", loading: isLoadingPool && isConnected, highlight: false },
+    { title: "Your balance", value: `KSh ${formattedBalance}`, note: "Token balance", loading: false, highlight: false },
+    { title: "Max loan", value: `KSh ${MAX_LOAN_DISPLAY.toLocaleString("en-KE")}`, note: "5% fixed · 120 days", loading: false, highlight: true },
+  ];
+
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
-        pt: 4,
-        pb: 8,
-      }}
-    >
+    <Box sx={{ minHeight: "100vh", backgroundColor: C.cream, color: C.ink, fontFamily: sans }}>
+      {/* Header */}
+      <Box component="header" sx={{ borderBottom: `1px solid ${C.line}` }}>
+        <Container maxWidth="lg" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", py: 2.5 }}>
+          <Box display="flex" alignItems="center" gap={1}>
+            <Box sx={{ width: 32, height: 32, borderRadius: "50%", display: "grid", placeItems: "center", backgroundColor: C.orange, color: C.cream, fontFamily: display, fontWeight: 700 }}>M</Box>
+            <Typography sx={{ fontFamily: display, fontSize: "1.25rem", fontWeight: 600 }}>MicroLend</Typography>
+          </Box>
+          {isConnected && (
+            <Chip
+              icon={<AccountBalanceWalletIcon />}
+              label={`${address?.slice(0, 6)}…${address?.slice(-4)}`}
+              sx={{ fontFamily: sans, fontWeight: 500, px: 1, py: 2.4, borderRadius: 999, backgroundColor: C.ink, color: C.cream, "& .MuiChip-icon": { color: C.orange } }}
+            />
+          )}
+        </Container>
+      </Box>
+
       <Container maxWidth="lg">
-        {/* Network Check */}
-        {isConnected && chain?.id !== sepolia.id && (
-          <Alert
-            severity="warning"
-            sx={{
-              mb: 4,
-              borderRadius: 3,
-              backdropFilter: "blur(10px)",
-              backgroundColor: "rgba(255, 152, 0, 0.1)",
-              border: "1px solid rgba(255, 152, 0, 0.3)",
-            }}
-          >
-            Please switch to Sepolia network in your wallet
+        {wrongNetwork && (
+          <Alert severity="warning" sx={{ mt: 4, borderRadius: 3, backgroundColor: C.creamCard, border: `1px solid ${C.orange}`, color: C.ink }}>
+            Please switch to correct network in your wallet
           </Alert>
         )}
 
-        {/* Hero Section */}
-        <Box textAlign="center" mb={6}>
-          <Typography
-            variant="h2"
-            component="h1"
-            gutterBottom
-            sx={{
-              fontWeight: 600,
-              background: "linear-gradient(135deg, #DE7272 0%, #DE7272 100%)",
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              mb: 2,
-              fontSize: { xs: "2.5rem", md: "3.5rem" },
-            }}
-          >
-            Welcome to MicroLend
-          </Typography>
-          <Typography
-            variant="h5"
-            sx={{
-              color: "rgba(255, 255, 255, 0.7)",
-              fontWeight: 400,
-              mb: 3,
-              fontSize: { xs: "1rem", md: "1.25rem" },
-            }}
-          >
-            Secure, low-interest loans for Kenyan students
-          </Typography>
-
-          {/* Verification Badge */}
-          <Box display="flex" justifyContent="center" gap={2} flexWrap="wrap">
-            {isLoadingVerified ? (
-              <Skeleton
-                variant="rounded"
-                width={200}
-                height={44}
-                sx={{ borderRadius: 10 }}
-              />
+        {/* Hero */}
+        <Box sx={{ display: "grid", gap: 5, py: { xs: 7, md: 11 }, gridTemplateColumns: { xs: "1fr", md: "1.4fr 1fr" }, alignItems: "end" }}>
+          <Box>
+            {isLoadingVerified && isConnected ? (
+              <Skeleton variant="rounded" width={180} height={30} sx={{ borderRadius: 999 }} />
             ) : (
-              <Chip
-                label={isVerified ? "✓ Verified Student" : "Not Verified"}
-                icon={isVerified ? <VerifiedUserIcon /> : <WarningIcon />}
-                sx={{
-                  px: 3,
-                  py: 2.5,
-                  fontSize: "1.1rem",
-                  fontWeight: 600,
-                  borderRadius: 10,
-                  background: isVerified
-                    ? "linear-gradient(135deg, #10b981 0%, #059669 100%)"
-                    : "linear-gradient(135deg, #B93636 0%, #B93636 100%)",
-                  color: "white",
-                  border: "none",
-                  boxShadow: isVerified
-                    ? "0 8px 20px rgba(16, 185, 129, 0.3)"
-                    : "0 8px 20px rgba(245, 158, 11, 0.3)",
-                  "& .MuiChip-icon": { color: "white" },
-                }}
-              />
+              <Box sx={{ ...label, display: "inline-flex", alignItems: "center", gap: 1, px: 1.5, py: 0.6, borderRadius: 999, border: `1px solid ${C.line}`, color: C.muted }}>
+                {isVerified ? <VerifiedUserIcon sx={{ fontSize: 16, color: C.orange }} /> : <WarningIcon sx={{ fontSize: 16 }} />}
+                {isVerified ? "Verified student" : "Not verified"}
+              </Box>
             )}
-            {isConnected && (
-              <Chip
-                label={`${address?.slice(0, 6)}...${address?.slice(-4)}`}
-                icon={<AccountBalanceWalletIcon />}
-                sx={{
-                  px: 3,
-                  py: 2.5,
-                  fontSize: "1rem",
-                  fontWeight: 500,
-                  borderRadius: 10,
-                  background: "rgba(249, 115, 22, 0.1)",
-                  color: "#f97316",
-                  border: "1px solid rgba(249, 115, 22, 0.3)",
-                  backdropFilter: "blur(10px)",
-                  "& .MuiChip-icon": { color: "#f97316" },
-                }}
-              />
-            )}
+            <Typography component="h1" sx={{ mt: 3, fontFamily: display, fontWeight: 800, lineHeight: 0.95, letterSpacing: "-0.02em", fontSize: { xs: "3rem", md: "4.5rem" } }}>
+              Loans that move
+              <br />
+              <Box component="em" sx={{ color: C.orange, fontWeight: 400 }}>students</Box> forward.
+            </Typography>
+            <Typography sx={{ mt: 3, maxWidth: 440, fontSize: "1.125rem", color: C.muted, fontFamily: sans }}>
+              Secure, low-interest loans for Kenyan students — funded by the community, settled on-chain.
+            </Typography>
+          </Box>
+          <Box sx={{ backgroundColor: C.ink, color: C.cream, borderRadius: 4, p: 4 }}>
+            <Typography sx={{ ...label, opacity: 0.7 }}>Fixed rate</Typography>
+            <Typography sx={{ fontFamily: display, fontWeight: 800, fontSize: "6rem", lineHeight: 1, color: C.orange }}>5%</Typography>
+            <Typography sx={{ mt: 1, opacity: 0.8, fontFamily: sans }}>120-day term · No hidden fees</Typography>
           </Box>
         </Box>
 
-        {/* Stats Cards Row */}
-        <Grid container spacing={3} mb={4}>
-          {/* Total Pool */}
-          <GridItem xs={12} md={4}>
-            <Paper
-              elevation={0}
+        {/* Stats */}
+        <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" } }}>
+          {statCards.map((s) => (
+            <Box
+              key={s.title}
               sx={{
                 p: 3,
-                background: "linear-gradient(135deg, #ECE8AF0 0%, #ECE8AF0 100%)",
-                borderRadius: 2,
-                boxShadow: "0 8px 32px rgba(99, 102, 241, 0.3)",
-                position: "relative",
-                overflow: "hidden",
-                "&::before": {
-                  content: '""',
-                  position: "absolute",
-                  top: 0,
-                  right: 0,
-                  width: "100px",
-                  height: "100px",
-                  background: "rgba(255, 255, 255, 0.1)",
-                  borderRadius: "50%",
-                  transform: "translate(30%, -30%)",
-                },
-              }}
-            >
-              <Box display="flex" alignItems="center" gap={2} mb={2}>
-                <Avatar
-                  sx={{
-                    bgcolor: "rgba(255, 255, 255, 0.2)",
-                    width: 56,
-                    height: 56,
-                  }}
-                >
-                  <TrendingUpIcon sx={{ fontSize: 32, color: "white" }} />
-                </Avatar>
-                <Box>
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "rgba(255,255,255,0.8)", fontWeight: 500 }}
-                  >
-                    Platform Pool
-                  </Typography>
-                  {isLoadingPool ? (
-                    <Skeleton
-                      variant="text"
-                      width={120}
-                      height={40}
-                      sx={{ bgcolor: "rgba(255,255,255,0.1)" }}
-                    />
-                  ) : (
-                    <Typography
-                      variant="h4"
-                      sx={{ color: "white", fontWeight: 700 }}
-                    >
-                      KSh {totalFormatted}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-              <Typography
-                variant="caption"
-                sx={{ color: "rgba(255,255,255,0.7)" }}
-              >
-                Available for loans
-              </Typography>
-            </Paper>
-          </GridItem>
-
-          {/* Your Balance */}
-          <GridItem xs={12} md={4}>
-            <Paper
-              elevation={0}
-              sx={{
-                p: 3,
-                background: "linear-gradient(135deg, #ECE8AF0 0%, #ECE8AF0 100%)",
-                borderRadius: 2,
-                boxShadow: "0 8px 32px rgba(249, 115, 22, 0.3)",
-                position: "relative",
-                overflow: "hidden",
-                "&::before": {
-                  content: '""',
-                  position: "absolute",
-                  top: 0,
-                  right: 0,
-                  width: "100px",
-                  height: "100px",
-                  background: "rgba(255, 255, 255, 0.1)",
-                  borderRadius: "50%",
-                  transform: "translate(30%, -30%)",
-                },
-              }}
-            >
-              <Box display="flex" alignItems="center" gap={2} mb={2}>
-                <Avatar
-                  sx={{
-                    bgcolor: "rgba(255, 255, 255, 0.2)",
-                    width: 56,
-                    height: 56,
-                  }}
-                >
-                  <LocalAtmIcon sx={{ fontSize: 32, color: "white" }} />
-                </Avatar>
-                <Box>
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "rgba(255,255,255,0.8)", fontWeight: 500 }}
-                  >
-                    Your Balance
-                  </Typography>
-                  <Typography
-                    variant="h4"
-                    sx={{ color: "white", fontWeight: 700 }}
-                  >
-                    KSh {formattedBalance}
-                  </Typography>
-                </Box>
-              </Box>
-              <Typography
-                variant="caption"
-                sx={{ color: "rgba(255,255,255,0.7)" }}
-              >
-                Token balance
-              </Typography>
-            </Paper>
-          </GridItem>
-
-          {/* Max Loan */}
-          <GridItem xs={12} md={4}>
-            <Paper
-              elevation={0}
-              sx={{
-                p: 3,
-                background: "linear-gradient(135deg, #ECE8AF0 0%, #ECE8AF0 100%)",
-                borderRadius: 2,
-                boxShadow: "0 8px 32px rgba(16, 185, 129, 0.3)",
-                position: "relative",
-                overflow: "hidden",
-                "&::before": {
-                  content: '""',
-                  position: "absolute",
-                  top: 0,
-                  right: 0,
-                  width: "100px",
-                  height: "100px",
-                  background: "rgba(255, 255, 255, 0.1)",
-                  borderRadius: "50%",
-                  transform: "translate(30%, -30%)",
-                },
-              }}
-            >
-              <Box display="flex" alignItems="center" gap={2} mb={2}>
-                <Avatar
-                  sx={{
-                    bgcolor: "rgba(255, 255, 255, 0.2)",
-                    width: 56,
-                    height: 56,
-                  }}
-                >
-                  <SecurityIcon sx={{ fontSize: 32, color: "white" }} />
-                </Avatar>
-                <Box>
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "rgba(255,255,255,0.8)", fontWeight: 500 }}
-                  >
-                    Max Loan
-                  </Typography>
-                  <Typography
-                    variant="h4"
-                    sx={{ color: "white", fontWeight: 700 }}
-                  >
-                    KSh {MAX_LOAN_DISPLAY.toLocaleString("en-KE")}
-                  </Typography>
-                </Box>
-              </Box>
-              <Typography
-                variant="caption"
-                sx={{ color: "rgba(255,255,255,0.7)" }}
-              >
-                5% fixed interest • 120 days
-              </Typography>
-            </Paper>
-          </GridItem>
-        </Grid>
-
-        {/* Main Content Grid */}
-        <Grid container spacing={3}>
-          {/* Loan Status Card */}
-          <GridItem xs={12} md={8}>
-            <Card
-              elevation={0}
-              sx={{
-                background: "rgba(255, 255, 255, 0.05)",
-                backdropFilter: "blur(10px)",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
                 borderRadius: 4,
-                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3)",
-                overflow: "hidden",
+                border: `1px solid ${s.highlight ? C.orange : C.line}`,
+                backgroundColor: s.highlight ? C.orange : C.creamCard,
+                color: s.highlight ? C.cream : C.ink,
+                transition: "transform .25s ease",
+                "&:hover": { transform: "translateY(-4px)" },
               }}
             >
-              <CardContent sx={{ p: 4 }}>
-                <Typography
-                  variant="h5"
-                  gutterBottom
-                  sx={{
-                    fontWeight: 500,
-                    color: "white",
-                    mb: 3,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
-                  <AccessTimeIcon sx={{ color: "#f97316" }} />
-                  Your Activity
-                </Typography>
-
-                {isLoadingLoan ? (
-                  <Box>
-                    <Skeleton
-                      variant="text"
-                      width="50%"
-                      height={40}
-                      sx={{ bgcolor: "rgba(255,255,255,0.1)" }}
-                    />
-                    <Skeleton
-                      variant="text"
-                      width="70%"
-                      sx={{ bgcolor: "rgba(255,255,255,0.1)" }}
-                    />
-                    <Skeleton
-                      variant="rectangular"
-                      height={10}
-                      sx={{ mt: 2, borderRadius: 5, bgcolor: "rgba(255,255,255,0.1)" }}
-                    />
-                  </Box>
-                ) : hasActiveLoan ? (
-                  <Box>
-                    <Box
-                      sx={{
-                        p: 3,
-                        background: "rgba(249, 115, 22, 0.1)",
-                        borderRadius: 3,
-                        border: "1px solid rgba(249, 115, 22, 0.2)",
-                        mb: 3,
-                      }}
-                    >
-                      <Typography
-                        variant="h6"
-                        gutterBottom
-                        sx={{ color: "rgba(255,255,255,0.7)", fontWeight: 600 }}
-                      >
-                        Active Loan
-                      </Typography>
-                      <Typography
-                        variant="h3"
-                        sx={{
-                          fontWeight: 500,
-                          color: "#f97316",
-                          mb: 1,
-                        }}
-                      >
-                        KSh {loanPrincipal.toLocaleString("en-KE")}
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{ color: "rgba(255,255,255,0.6)" }}
-                      >
-                        Total to repay: KSh {loanRepay.toLocaleString("en-KE")}{" "}
-                        (incl. 5% interest)
-                      </Typography>
-                    </Box>
-
-                    {isOverdue && (
-                      <Alert
-                        severity="error"
-                        sx={{
-                          mb: 2,
-                          borderRadius: 2,
-                          backgroundColor: "rgba(239, 68, 68, 0.1)",
-                          border: "1px solid rgba(239, 68, 68, 0.3)",
-                        }}
-                      >
-                        This loan is overdue!
-                      </Alert>
-                    )}
-
-                    <Box mb={3}>
-                      <Box
-                        display="flex"
-                        justifyContent="space-between"
-                        mb={1}
-                      >
-                        <Typography
-                          variant="body2"
-                          sx={{ color: "rgba(255,255,255,0.6)" }}
-                        >
-                          Repayment Progress
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{ color: "#f97316", fontWeight: 600 }}
-                        >
-                          {repaidPercent}%
-                        </Typography>
-                      </Box>
-                      <LinearProgress
-                        variant="determinate"
-                        value={repaidPercent}
-                        sx={{
-                          height: 12,
-                          borderRadius: 10,
-                          backgroundColor: "rgba(255,255,255,0.1)",
-                          "& .MuiLinearProgress-bar": {
-                            borderRadius: 10,
-                            background:
-                              "linear-gradient(90deg, #f97316 0%, #fb923c 100%)",
-                          },
-                        }}
-                      />
-                      <Typography
-                        variant="caption"
-                        sx={{ color: "rgba(255,255,255,0.5)", mt: 1, display: "block" }}
-                      >
-                        Due: {dueDateStr}
-                      </Typography>
-                    </Box>
-
-                    <Button
-                      variant="contained"
-                      fullWidth
-                      size="large"
-                      onClick={needsRepayApproval ? handleApproveRepay : handleRepay}
-                      disabled={
-                        isBusy &&
-                        (pendingAction === "repay" ||
-                          pendingAction === "approve_repay")
-                      }
-                      sx={{
-                        py: 2,
-                        borderRadius: 3,
-                        fontWeight: 450,
-                        fontSize: "1.1rem",
-                        textTransform: "none",
-                        background: needsRepayApproval
-                          ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)"
-                          : "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                        boxShadow: needsRepayApproval
-                          ? "0 4px 20px rgba(245, 158, 11, 0.4)"
-                          : "0 4px 20px rgba(249, 115, 22, 0.4)",
-                        "&:hover": {
-                          transform: "translateY(-2px)",
-                          boxShadow: needsRepayApproval
-                            ? "0 6px 24px rgba(245, 158, 11, 0.5)"
-                            : "0 6px 24px rgba(249, 115, 22, 0.5)",
-                        },
-                        transition: "all 0.3s ease",
-                      }}
-                    >
-                      {isBusy && pendingAction === "approve_repay"
-                        ? "Approving..."
-                        : isBusy && pendingAction === "repay"
-                          ? "Repaying..."
-                          : needsRepayApproval
-                            ? "Step 1: Approve Tokens"
-                            : "Repay Now"}
-                    </Button>
-                  </Box>
-                ) : userLoan?.repaid ? (
-                  <Alert
-                    icon={<CheckCircleIcon />}
-                    severity="success"
-                    sx={{
-                      borderRadius: 3,
-                      backgroundColor: "rgba(16, 185, 129, 0.1)",
-                      border: "1px solid rgba(16, 185, 129, 0.3)",
-                      "& .MuiAlert-icon": { color: "#10b981" },
-                    }}
-                  >
-                    Your previous loan has been fully repaid. You can apply for
-                    a new one!
-                  </Alert>
-                ) : (
-                  <Box textAlign="center" py={4}>
-                    <Typography
-                      variant="body1"
-                      sx={{ color: "rgba(255,255,255,0.5)", mb: 3 }}
-                    >
-                      No activity yet. Start by depositing to the pool or
-                      applying for a loan.
-                    </Typography>
-                  </Box>
-                )}
-              </CardContent>
-            </Card>
-          </GridItem>
-
-          {/* Action Buttons */}
-          <GridItem xs={12} md={4}>
-            <Box display="flex" flexDirection="column" gap={3} height="100%">
-              {/* Deposit Button */}
-              <Button
-                variant="contained"
-                fullWidth
-                size="large"
-                onClick={() => setDepositOpen(true)}
-                disabled={!isConnected || isBusy || chain?.id !== sepolia.id}
-                sx={{
-                  py: 3,
-                  borderRadius: 2,
-                  fontWeight: 450,
-                  fontSize: "1.1rem",
-                  textTransform: "none",
-                  background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
-                  boxShadow: "0 4px 20px rgba(99, 102, 241, 0.4)",
-                  flex: 1,
-                  "&:hover": {
-                    transform: "translateY(-2px)",
-                    boxShadow: "0 6px 24px rgba(99, 102, 241, 0.5)",
-                  },
-                  "&:disabled": {
-                    background: "rgba(255,255,255,0.1)",
-                    color: "rgba(255,255,255,0.3)",
-                  },
-                  transition: "all 0.3s ease",
-                }}
-              >
-                💰 Deposit to Pool
-              </Button>
-
-              {/* Borrow Button */}
-              <Button
-                variant="contained"
-                fullWidth
-                size="large"
-                onClick={() => setBorrowOpen(true)}
-                disabled={
-                  !isConnected ||
-                  !isVerified ||
-                  hasActiveLoan ||
-                  isBusy ||
-                  chain?.id !== sepolia.id
-                }
-                sx={{
-                  py: 3,
-                  borderRadius: 2,
-                  fontWeight: 500,
-                  fontSize: "1.1rem",
-                  textTransform: "none",
-                  background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                  boxShadow: "0 4px 20px rgba(249, 115, 22, 0.4)",
-                  flex: 1,
-                  "&:hover": {
-                    transform: "translateY(-2px)",
-                    boxShadow: "0 6px 24px rgba(249, 115, 22, 0.5)",
-                  },
-                  "&:disabled": {
-                    background: "rgba(255,255,255,0.1)",
-                    color: "rgba(255,255,255,0.3)",
-                  },
-                  transition: "all 0.3s ease",
-                }}
-              >
-                {!isConnected
-                  ? "Connect Wallet"
-                  : !isVerified
-                    ? "Verification Required"
-                    : hasActiveLoan
-                      ? "✓ Loan Active"
-                      : "Apply for Loan"}
-              </Button>
-
-              {/* Verification Button */}
-              {!isVerified && isConnected && (
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3,
-                    background: "rgba(245, 158, 11, 0.1)",
-                    border: "1px solid rgba(245, 158, 11, 0.3)",
-                    borderRadius: 2,
-                    backdropFilter: "blur(10px)",
-                  }}
-                >
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "rgba(255,255,255,0.7)", mb: 2 }}
-                  >
-                    To borrow, you need to verify your student status
-                  </Typography>
-                  <Button
-                    variant="outlined"
-                    fullWidth
-                    onClick={() => setVerificationOpen(true)}
-                    sx={{
-                      borderColor: "#f59e0b",
-                      color: "#f59e0b",
-                      fontWeight: 0,
-                      borderRadius: 3,
-                      py: 1.5,
-                      "&:hover": {
-                        borderColor: "#d97706",
-                        backgroundColor: "rgba(245, 158, 11, 0.1)",
-                      },
-                    }}
-                  >
-                    Request Verification
-                  </Button>
-                </Paper>
+              <Typography sx={{ ...label, color: s.highlight ? C.cream : C.muted, opacity: s.highlight ? 0.85 : 1 }}>{s.title}</Typography>
+              {s.loading ? (
+                <Skeleton width="60%" height={52} />
+              ) : (
+                <Typography sx={{ mt: 2, fontFamily: display, fontWeight: 700, fontSize: "2.25rem" }}>{s.value}</Typography>
               )}
+              <Typography sx={{ fontSize: "0.875rem", fontFamily: sans, color: s.highlight ? C.cream : C.muted, opacity: s.highlight ? 0.85 : 1 }}>{s.note}</Typography>
             </Box>
-          </GridItem>
-        </Grid>
+          ))}
+        </Box>
 
-        {/* Footer */}
-        <Box textAlign="center" mt={8}>
-          <Typography
-            variant="body2"
-            sx={{ color: "rgba(255,255,255,0.5)", mb: 1 }}
+        {/* Activity + Actions */}
+        <Box sx={{ mt: 2, display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" } }}>
+          <Box
+            sx={{
+              p: 4,
+              borderRadius: 4,
+              border: `1px solid ${C.line}`,
+              backgroundColor: C.creamCard,
+              backgroundImage: "radial-gradient(rgba(28,25,21,0.08) 1px, transparent 1px)",
+              backgroundSize: "18px 18px",
+            }}
           >
-            🔒 Secured by Blockchain (Sepolia Testnet)
-          </Typography>
-          <Typography variant="caption" sx={{ color: "rgba(255,255,255,0.4)" }}>
-            5% fixed interest • No hidden fees • Student-focused lending
-          </Typography>
+            <Typography sx={{ display: "flex", alignItems: "center", gap: 1, fontFamily: display, fontWeight: 600, fontSize: "1.5rem" }}>
+              <AccessTimeIcon sx={{ color: C.orange }} /> Your activity
+            </Typography>
+
+            {isLoadingLoan && isConnected ? (
+              <Box mt={3}>
+                <Skeleton width="50%" height={40} />
+                <Skeleton width="70%" />
+                <Skeleton variant="rectangular" height={10} sx={{ mt: 2, borderRadius: 5 }} />
+              </Box>
+            ) : hasActiveLoan ? (
+              <Box mt={3}>
+                <Box sx={{ p: 3, borderRadius: 3, backgroundColor: C.ink, color: C.cream, mb: 3 }}>
+                  <Typography sx={{ ...label, opacity: 0.7 }}>Active loan</Typography>
+                  <Typography sx={{ fontFamily: display, fontWeight: 700, fontSize: "2.75rem", color: C.orange }}>
+                    KSh {loanPrincipal.toLocaleString("en-KE")}
+                  </Typography>
+                  <Typography sx={{ opacity: 0.75, fontSize: "0.9rem", fontFamily: sans }}>
+                    Total to repay: KSh {loanRepay.toLocaleString("en-KE")} (incl. 5% interest)
+                  </Typography>
+                </Box>
+
+                {isOverdue && (
+                  <Alert severity="error" sx={{ mb: 2, borderRadius: 3 }}>
+                    This loan is overdue!
+                  </Alert>
+                )}
+
+                <Box mb={3}>
+                  <Box display="flex" justifyContent="space-between" mb={1}>
+                    <Typography sx={{ fontSize: "0.875rem", color: C.muted, fontFamily: sans }}>Repayment progress</Typography>
+                    <Typography sx={{ fontSize: "0.875rem", color: C.orange, fontWeight: 700, fontFamily: sans }}>{repaidPercent}%</Typography>
+                  </Box>
+                  <LinearProgress
+                    variant="determinate"
+                    value={repaidPercent}
+                    sx={{ height: 10, borderRadius: 999, backgroundColor: C.line, "& .MuiLinearProgress-bar": { borderRadius: 999, backgroundColor: C.orange } }}
+                  />
+                  <Typography sx={{ mt: 1, fontSize: "0.75rem", color: C.muted, fontFamily: sans }}>Due: {dueDateStr}</Typography>
+                </Box>
+
+                <Button
+                  fullWidth
+                  size="large"
+                  onClick={needsRepayApproval ? handleApproveRepay : handleRepay}
+                  disabled={isBusy && (pendingAction === "repay" || pendingAction === "approve_repay")}
+                  sx={{ ...primaryBtn, py: 1.75, fontSize: "1.05rem", ...(needsRepayApproval ? { backgroundColor: C.ink, "&:hover": { backgroundColor: C.orange } } : {}) }}
+                >
+                  {isBusy && pendingAction === "approve_repay"
+                    ? "Approving..."
+                    : isBusy && pendingAction === "repay"
+                      ? "Repaying..."
+                      : needsRepayApproval
+                        ? "Step 1: Approve Tokens"
+                        : "Repay Now"}
+                </Button>
+              </Box>
+            ) : userLoan?.repaid ? (
+              <Alert
+                icon={<CheckCircleIcon />}
+                severity="success"
+                sx={{ mt: 3, borderRadius: 3, backgroundColor: C.cream, color: C.ink, border: `1px solid ${C.orange}`, "& .MuiAlert-icon": { color: C.orange } }}
+              >
+                Your previous loan has been fully repaid. You can apply for a new one!
+              </Alert>
+            ) : (
+              <Box sx={{ mt: 4, py: 6, textAlign: "center", borderRadius: 3, border: `1px dashed ${C.line}`, backgroundColor: C.creamCard }}>
+                <Typography sx={{ fontFamily: display, fontSize: "1.15rem" }}>Nothing here yet</Typography>
+                <Typography sx={{ mt: 0.5, fontSize: "0.875rem", color: C.muted, fontFamily: sans }}>
+                  Start by depositing to the pool or applying for a loan.
+                </Typography>
+              </Box>
+            )}
+          </Box>
+
+          <Box display="flex" flexDirection="column" gap={2}>
+            <Button
+              onClick={() => setDepositOpen(true)}
+              disabled={!isConnected || isBusy || chain?.id !== sepolia.id}
+              sx={bigAction(C.orange, C.cream)}
+            >
+              <Typography sx={{ ...label, opacity: 0.85 }}>Lend</Typography>
+              <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "1.5rem" }}>Deposit to pool →</Typography>
+            </Button>
+
+            <Button
+              onClick={() => setBorrowOpen(true)}
+              disabled={!isConnected || !isVerified || hasActiveLoan || isBusy || chain?.id !== sepolia.id}
+              sx={bigAction(C.ink, C.cream)}
+            >
+              <Typography sx={{ ...label, opacity: 0.7 }}>Borrow</Typography>
+              <Typography sx={{ fontFamily: display, fontWeight: 600, fontSize: "1.5rem" }}>
+                {!isConnected
+                  ? "Connect wallet"
+                  : !isVerified
+                    ? "Verification required"
+                    : hasActiveLoan
+                      ? "✓ Loan active"
+                      : "Apply for a loan →"}
+              </Typography>
+            </Button>
+
+            {!isVerified && isConnected && (
+              <Box sx={{ p: 3, borderRadius: 4, border: `1px solid ${C.orange}`, backgroundColor: C.creamCard }}>
+                <Typography sx={{ fontSize: "0.9rem", color: C.muted, mb: 2, fontFamily: sans }}>
+                  To borrow, you need to verify your student status.
+                </Typography>
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  onClick={() => setVerificationOpen(true)}
+                  sx={{ fontFamily: sans, textTransform: "none", fontWeight: 600, borderRadius: 999, py: 1.2, borderColor: C.ink, color: C.ink, "&:hover": { borderColor: C.orange, color: C.cream, backgroundColor: C.orange } }}
+                >
+                  Request verification
+                </Button>
+              </Box>
+            )}
+          </Box>
+        </Box>
+      </Container>
+
+      {/* Footer */}
+      <Container maxWidth="lg">
+        <Box sx={{ mt: 10, py: 4, borderTop: `1px solid ${C.line}`, display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 1, justifyContent: "space-between", fontSize: "0.875rem", color: C.muted }}>
+          <span>Secured by blockchain · Sepolia testnet</span>
+          <span>5% fixed interest · Student-focused lending</span>
         </Box>
       </Container>
 
       {/* Deposit Dialog */}
-      <Dialog
-        open={depositOpen}
-        onClose={() => setDepositOpen(false)}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: {
-            background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
-            borderRadius: 2,
-            border: "1px solid rgba(249, 115, 22, 0.2)",
-          },
-        }}
-      >
-        <DialogTitle sx={{ color: "white", fontWeight: 500, fontSize: "1.5rem" }}>
-          Deposit to Pool
-        </DialogTitle>
+      <Dialog open={depositOpen} onClose={() => !isBusy && setDepositOpen(false)} maxWidth="xs" fullWidth PaperProps={dialogPaper}>
+        <DialogTitle sx={{ fontFamily: display, fontWeight: 700, fontSize: "1.75rem" }}>Deposit to pool</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.6)", mb: 2 }}>
-            Enter the amount of lending tokens to deposit.
-          </Typography>
-          <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.5)", mb: 2 }}>
-            Your balance: KSh {formattedBalance}
-          </Typography>
+          <Typography sx={{ color: C.muted, mb: 1, fontFamily: sans }}>Enter the amount of lending tokens to deposit.</Typography>
+          <Typography sx={{ ...label, color: C.orange, mb: 2 }}>Your balance: KSh {formattedBalance}</Typography>
           <TextField
             label="Amount (KSh)"
             type="number"
@@ -1126,112 +761,42 @@ export default function Dashboard() {
             onChange={(e) => setDepositAmount(e.target.value)}
             inputProps={{ min: 0, step: "1" }}
             autoFocus
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                color: "white",
-                "& fieldset": { borderColor: "rgba(249, 115, 22, 0.3)" },
-                "&:hover fieldset": { borderColor: "rgba(249, 115, 22, 0.5)" },
-                "&.Mui-focused fieldset": { borderColor: "#f97316" },
-              },
-              "& .MuiInputLabel-root": { color: "rgba(255,255,255,0.6)" },
-            }}
+            sx={inputSx}
           />
           {depositAmount && needsDepositApproval && (
-            <Alert
-              severity="warning"
-              sx={{
-                mt: 2,
-                borderRadius: 2,
-                backgroundColor: "rgba(245, 158, 11, 0.1)",
-                border: "1px solid rgba(245, 158, 11, 0.3)",
-              }}
-            >
+            <Alert severity="warning" sx={{ mt: 2, borderRadius: 3 }}>
               You need to approve token spending first (one-time step).
             </Alert>
           )}
           {depositAmount && !needsDepositApproval && (
-            <Alert
-              severity="success"
-              sx={{
-                mt: 2,
-                borderRadius: 2,
-                backgroundColor: "rgba(16, 185, 129, 0.1)",
-                border: "1px solid rgba(16, 185, 129, 0.3)",
-              }}
-            >
-              ✅ Token approval sufficient. Ready to deposit!
+            <Alert severity="success" sx={{ mt: 2, borderRadius: 3 }}>
+              Token approval sufficient. Ready to deposit!
             </Alert>
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button
-            onClick={() => setDepositOpen(false)}
-            disabled={isBusy}
-            sx={{ color: "rgba(255,255,255,0.6)" }}
-          >
+          <Button onClick={() => setDepositOpen(false)} disabled={isBusy} sx={{ color: C.muted, textTransform: "none", fontFamily: sans }}>
             Cancel
           </Button>
           {needsDepositApproval && depositAmount ? (
-            <Button
-              variant="contained"
-              onClick={handleApproveDeposit}
-              disabled={isBusy || !depositAmount}
-              sx={{
-                background: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
-                fontWeight: 350,
-              }}
-            >
-              {isBusy && pendingAction === "approve_deposit"
-                ? isConfirming
-                  ? "Confirming..."
-                  : "Approving..."
-                : "Approve Tokens"}
+            <Button onClick={handleApproveDeposit} disabled={isBusy} sx={{ ...primaryBtn, backgroundColor: C.ink, "&:hover": { backgroundColor: C.orange } }}>
+              {isBusy && pendingAction === "approve_deposit" ? (isConfirming ? "Confirming..." : "Waiting...") : "Approve tokens"}
             </Button>
           ) : (
-            <Button
-              variant="contained"
-              onClick={handleDeposit}
-              disabled={isBusy || !depositAmount}
-              sx={{
-                background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                fontWeight: 350,
-              }}
-            >
-              {isBusy && pendingAction === "deposit"
-                ? isConfirming
-                  ? "Confirming..."
-                  : "Waiting..."
-                : "Deposit"}
+            <Button onClick={handleDeposit} disabled={isBusy || !depositAmount} sx={primaryBtn}>
+              {isBusy && pendingAction === "deposit" ? (isConfirming ? "Confirming..." : "Waiting...") : "Deposit"}
             </Button>
           )}
         </DialogActions>
       </Dialog>
 
       {/* Borrow Dialog */}
-      <Dialog
-        open={borrowOpen}
-        onClose={() => setBorrowOpen(false)}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: {
-            background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
-            borderRadius: 4,
-            border: "1px solid rgba(249, 115, 22, 0.2)",
-          },
-        }}
-      >
-        <DialogTitle sx={{ color: "white", fontWeight: 500, fontSize: "1.5rem" }}>
-          Apply for Loan
-        </DialogTitle>
+      <Dialog open={borrowOpen} onClose={() => !isBusy && setBorrowOpen(false)} maxWidth="xs" fullWidth PaperProps={dialogPaper}>
+        <DialogTitle sx={{ fontFamily: display, fontWeight: 700, fontSize: "1.75rem" }}>Apply for a loan</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.6)", mb: 2 }}>
-            Enter the amount you want to borrow (max KSh{" "}
-            {MAX_LOAN_DISPLAY.toLocaleString("en-KE")}). You will repay{" "}
-            {borrowAmount
-              ? `KSh ${Math.round(Number(borrowAmount) * 1.05).toLocaleString("en-KE")}`
-              : "principal + 5%"}{" "}
-            within 120 days + 20-day grace period.
+          <Typography sx={{ color: C.muted, mb: 2, fontFamily: sans }}>
+            Borrow up to KSh {MAX_LOAN_DISPLAY.toLocaleString("en-KE")}. You will repay{" "}
+            {borrowAmount ? `KSh ${Math.round(Number(borrowAmount) * 1.05).toLocaleString("en-KE")}` : "principal + 5%"} within 120 days + 20-day grace period.
           </Typography>
           <TextField
             label={`Amount (KSh, max ${MAX_LOAN_DISPLAY.toLocaleString("en-KE")})`}
@@ -1241,66 +806,31 @@ export default function Dashboard() {
             onChange={(e) => setBorrowAmount(e.target.value)}
             inputProps={{ min: 0, max: MAX_LOAN_DISPLAY, step: "1" }}
             autoFocus
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                color: "white",
-                "& fieldset": { borderColor: "rgba(249, 115, 22, 0.3)" },
-                "&:hover fieldset": { borderColor: "rgba(249, 115, 22, 0.5)" },
-                "&.Mui-focused fieldset": { borderColor: "#f97316" },
-              },
-              "& .MuiInputLabel-root": { color: "rgba(255,255,255,0.6)" },
-            }}
+            sx={inputSx}
           />
           {borrowAmount && (
-            <Alert
-              severity="info"
-              sx={{
-                mt: 2,
-                borderRadius: 2,
-                backgroundColor: "rgba(99, 102, 241, 0.1)",
-                border: "1px solid rgba(99, 102, 241, 0.3)",
-              }}
-            >
-              You will repay KSh{" "}
-              {Math.round(Number(borrowAmount) * 1.05).toLocaleString("en-KE")}{" "}
-              by{" "}
-              {new Date(
-                Date.now() + 140 * 24 * 60 * 60 * 1000,
-              ).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </Alert>
+            <Box sx={{ mt: 2, p: 2, borderRadius: 3, backgroundColor: C.ink, color: C.cream }}>
+              <Typography sx={{ ...label, opacity: 0.7 }}>You repay</Typography>
+              <Typography sx={{ fontFamily: display, fontWeight: 700, fontSize: "1.75rem", color: C.orange }}>
+                KSh {Math.round(Number(borrowAmount) * 1.05).toLocaleString("en-KE")}
+              </Typography>
+              <Typography sx={{ fontSize: "0.85rem", opacity: 0.75, fontFamily: sans }}>
+                by{" "}
+                {new Date(Date.now() + 140 * 24 * 60 * 60 * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+              </Typography>
+            </Box>
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button
-            onClick={() => setBorrowOpen(false)}
-            disabled={isBusy}
-            sx={{ color: "rgba(255,255,255,0.6)" }}
-          >
+          <Button onClick={() => setBorrowOpen(false)} disabled={isBusy} sx={{ color: C.muted, textTransform: "none", fontFamily: sans }}>
             Cancel
           </Button>
-          <Button
-            variant="contained"
-            onClick={handleBorrow}
-            disabled={isBusy}
-            sx={{
-              background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-              fontWeight: 350,
-            }}
-          >
-            {isBusy && pendingAction === "borrow"
-              ? isConfirming
-                ? "Confirming..."
-                : "Waiting..."
-              : "Borrow"}
+          <Button onClick={handleBorrow} disabled={isBusy} sx={primaryBtn}>
+            {isBusy && pendingAction === "borrow" ? (isConfirming ? "Confirming..." : "Waiting...") : "Borrow"}
           </Button>
         </DialogActions>
       </Dialog>
 
-      {/* Verification Dialog */}
       <VerificationDialog
         open={verificationOpen}
         onClose={() => setVerificationOpen(false)}
@@ -1308,7 +838,6 @@ export default function Dashboard() {
         isVerified={isVerified}
       />
 
-      {/* Toast */}
       <Snackbar
         open={toast.open}
         autoHideDuration={5000}
@@ -1318,12 +847,7 @@ export default function Dashboard() {
         <Alert
           severity={toast.severity}
           onClose={() => setToast((t) => ({ ...t, open: false }))}
-          sx={{
-            width: "100%",
-            borderRadius: 3,
-            fontWeight: 350,
-            boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
-          }}
+          sx={{ width: "100%", borderRadius: 3, fontFamily: sans, backgroundColor: C.ink, color: C.cream, "& .MuiAlert-icon": { color: C.orange } }}
         >
           {toast.msg}
         </Alert>
