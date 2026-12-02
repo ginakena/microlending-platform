@@ -34,6 +34,17 @@ export default function Navbar() {
     setMobileMenuAnchor(null);
   };
 
+   const C = {
+    cream: "#F6EEDC",
+    creamCard: "#FBF6EA",
+    ink: "#1C1915",
+    orange: "#C4561E",
+    orangeDark: "#A84613",
+    muted: "#6B6258",
+    line: "rgba(28,25,21,0.15)",
+  };
+
+  const display = '"Fraunces", Georgia, serif';
   return (
     <AppBar
       position="sticky"
@@ -43,20 +54,10 @@ export default function Navbar() {
     >
       <Toolbar>
         {/* Logo */}
-        <Typography
-          variant="h6"
-          component={Link}
-          to="/"
-          sx={{
-            flexGrow: 1,
-            fontWeight: "bold",
-            textDecoration: "none",
-            color: "primary.main",
-            "&:hover": { color: "primary.light" },
-          }}
-        >
-          MicroLend
-        </Typography>
+        <Box display="flex" alignItems="center" gap={1}>
+            <Box sx={{ width: 32, height: 32, borderRadius: "50%", display: "grid", placeItems: "center", backgroundColor: C.orange, color: C.cream, fontFamily: display, fontWeight: 700 }}>M</Box>
+            <Typography sx={{ fontFamily: display, fontSize: "1.25rem", fontWeight: 600 }}>MicroLend</Typography>
+          </Box>
 
         {/* Desktop Links */}
         <Box sx={{ display: { xs: "none", md: "flex" }, gap: 3 }}>

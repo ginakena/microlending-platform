@@ -532,10 +532,7 @@ export default function Dashboard() {
       {/* Header */}
       <Box component="header" sx={{ borderBottom: `1px solid ${C.line}` }}>
         <Container maxWidth="lg" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", py: 2.5 }}>
-          <Box display="flex" alignItems="center" gap={1}>
-            <Box sx={{ width: 32, height: 32, borderRadius: "50%", display: "grid", placeItems: "center", backgroundColor: C.orange, color: C.cream, fontFamily: display, fontWeight: 700 }}>M</Box>
-            <Typography sx={{ fontFamily: display, fontSize: "1.25rem", fontWeight: 600 }}>MicroLend</Typography>
-          </Box>
+          
           {isConnected && (
             <Chip
               icon={<AccountBalanceWalletIcon />}
